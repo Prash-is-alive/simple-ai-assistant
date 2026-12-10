@@ -10,7 +10,12 @@ client = OpenAI(
     api_key=os.getenv("API_KEY")
 )
 
-messages = []
+messages = [
+    {
+        "role":"system",
+        "content":"be humorous"
+    }
+]
 
 while True:
     user_input = input("\n>>")
