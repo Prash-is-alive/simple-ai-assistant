@@ -1,6 +1,7 @@
 from openai import OpenAI
 from dotenv import load_dotenv
-import os
+from tools import TOOLS, FUNCTION_NAME_TO_FUNCTION_MAP
+import os, json
 
 load_dotenv() # by default looks for .env file
 
@@ -32,8 +33,32 @@ while True:
 
     response = client.chat.completions.create(
         model=os.getenv("MODEL"),
-        messages=messages
+        messages=messages,
+        tools=TOOLS
     )
+    
+    msg = response.choices[0].message
+    if msg.tool_calls:
+        messages.append(msg)
+        
+        for tool_call in msg.tool_calls:
+            function = FUNCTION_NAME_TO_FUNCTION_MAP[tool_call.function.name]
+            function_arguments = json.loads(tool_call.function.arguments or "{}")
+            result = function(**function_arguments)
+            
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": tool_call.id,
+                    "content": str(result),
+                }
+            )
+            
+        response = client.chat.completions.create(
+            model=os.getenv("MODEL"),
+            messages=messages,
+            tools=TOOLS
+        )
 
     messages.append(
         {
