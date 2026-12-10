@@ -1,20 +1,28 @@
 from openai import OpenAI
+from dotenv import load_dotenv
+import os
+
+load_dotenv() # by default looks for .env file
+
 
 client = OpenAI(
-    base_url="http://127.0.0.1:11434/v1",
-    api_key="dummay_key"
+    base_url=os.getenv("BASE_URL"),
+    api_key=os.getenv("API_KEY")
 )
+while True:
+    user_input = input("\n>>")
 
-response = client.chat.completions.create(
-    model="deepseek-r1:7b",
-    messages=[
-        {
-            "role":"user",
-            "content":"Hello world!"
-        }
-    ]
-)
+    if user_input.lower() in ['exit','bye','quit']:
+        break
 
-#print(response)
+    response = client.chat.completions.create(
+        model=os.getenv("MODEL"),
+        messages=[
+            {
+                "role":"user",
+                "content":user_input
+            }
+        ]
+    )
 
-print(response.choices[0].message.content)
+    print(response.choices[0].message.role+": "+response.choices[0].message.content) # response from the model
