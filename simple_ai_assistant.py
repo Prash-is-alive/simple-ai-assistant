@@ -1,7 +1,13 @@
+# standard lib imports
+import os
+
+# third-party imports
 from openai import OpenAI
 from dotenv import load_dotenv
-from tools import TOOLS, FUNCTION_NAME_TO_FUNCTION_MAP
-import os, json
+
+# local imports
+from tools import TOOLS, run_tool
+from Utilities.utilities import log
 
 load_dotenv() # by default looks for .env file
 
@@ -55,17 +61,12 @@ while True:
         # break if there are no further tool calls.
         if not msg.tool_calls:
             break
-    
+            
+        log(f"Step {steps + 1}: model requested {len(msg.tool_calls)} tool calls")
+
         # run every tool that the model has asked for and store the tool response
         for tool_call in msg.tool_calls:
-            try:
-                function = FUNCTION_NAME_TO_FUNCTION_MAP[tool_call.function.name]
-                function_arguments = json.loads(tool_call.function.arguments or "{}")
-                result = function(**function_arguments)
-            except Exception as e:
-                result = f"Error running the function: {tool_call.function.name}: {e}"
-            
-            #storing the tool response here.
+            result = run_tool(tool_call)
             messages.append(
                 {
                     "role": "tool",
