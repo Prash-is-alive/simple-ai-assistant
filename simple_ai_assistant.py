@@ -37,33 +37,37 @@ def get_response_with_tool_calls_list(messages):
         tools=TOOLS,
         stream=True,
     )
-    
-    for chunk in stream:
-        if not chunk.choices:
-            continue
-        
-        delta = chunk.choices[0].delta
-        
-        for tc in (delta.tool_calls or []):
-                obj = calls.setdefault(
-                    tc.index,
-                    SimpleNamespace(id=None, function=SimpleNamespace(name="", arguments=""))
-                )
-                
-                if tc.id:
-                    obj.id = tc.id
-                
-                if tc.function:
-                    if tc.function.name:
-                        obj.function.name += tc.function.name
-                    if tc.function.arguments:
-                        obj.function.arguments += tc.function.arguments
-        
-        piece = delta.content
-        if piece:
-            print(piece, end="", flush=True)
-            full_response+=piece
-    
+
+    try:
+        for chunk in stream:
+            if not chunk.choices:
+                continue
+            
+            delta = chunk.choices[0].delta
+            
+            for tc in (delta.tool_calls or []):
+                    obj = calls.setdefault(
+                        tc.index,
+                        SimpleNamespace(id=None, function=SimpleNamespace(name="", arguments=""))
+                    )
+                    
+                    if tc.id:
+                        obj.id = tc.id
+                    
+                    if tc.function:
+                        if tc.function.name:
+                            obj.function.name += tc.function.name
+                        if tc.function.arguments:
+                            obj.function.arguments += tc.function.arguments
+            
+            piece = delta.content
+            if piece:
+                print(piece, end="", flush=True)
+                full_response+=piece
+    except KeyboardInterrupt:
+        log("Interuppted!")
+        calls = {}
+
     calls_list = []
     for key in sorted(calls):
         calls_list.append(calls[key])
