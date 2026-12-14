@@ -14,6 +14,16 @@ def get_city_weather(city):
 def get_city():
     return "Mumbai"
 
+def make_request(url, method):
+    if method == 'GET':
+        response = requests.get(url)
+    elif method == 'POST':
+        response = requests.post(url)
+    else:
+        return "Unsupported method"
+    
+    return response.json()
+
 def run_tool(tool_call):
     try:
         function = FUNCTION_NAME_TO_FUNCTION_MAP[tool_call.function.name]
@@ -58,6 +68,28 @@ TOOLS = [
     {
         "type": "function",
         "function": {
+            "name": "make_request",
+            "description": "This method will take the url you want to fetch the results for and the method (GET or POST). use this whenever you want to get the any information or latest information from the web",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string",
+                        "description": "This the url you want to hit for getting the results from the web."
+                    },
+                      "method": {
+                        "type": "string",
+                        "enum":["GET","POST"],
+                        "description": "The method type using which you want to make the requests. it can be either GET or POST depending on what type of request you are trying to make"
+                    },
+                },
+                "required": ["url", "method"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "get_city",
             "description": "This function returns the city of the user. Call this first whenever the user refers to their own/current/home city or location, then pass the result to other tools that need a city.",
             "parameters": {
@@ -72,4 +104,5 @@ FUNCTION_NAME_TO_FUNCTION_MAP = {
     "get_current_time":get_current_time,
     "get_city_weather":get_city_weather,
     "get_city":get_city,
+    "make_request":make_request
 }
